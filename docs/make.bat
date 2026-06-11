@@ -1,6 +1,8 @@
 @ECHO OFF
+SETLOCAL EnableDelayedExpansion
 
 pushd %~dp0
+set EXITCODE=0
 
 REM Command file to build Sphinx documentation
 
@@ -13,7 +15,7 @@ if "%1" == "multi-docs" (
 	if "%SPHINXBUILD%" == "" (
 		set SPHINXBUILD=sphinx-multiversion
 	)
-	where %SPHINXBUILD% >NUL 2>NUL
+	where.exe !SPHINXBUILD! >NUL 2>NUL
 	if errorlevel 1 (
 		echo.
 		echo.The 'sphinx-multiversion' command was not found. Make sure you have Sphinx
@@ -23,12 +25,16 @@ if "%1" == "multi-docs" (
 		echo.
 		echo.If you don't have Sphinx installed, grab it from
 		echo.http://sphinx-doc.org/
-		exit /b 1
+		set EXITCODE=1
+		goto end
 	)
-	%SPHINXBUILD% %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
+	!SPHINXBUILD! %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
+	set EXITCODE=!ERRORLEVEL!
+	if not "!EXITCODE!" == "0" goto end
 
 	REM Copy the redirect index.html to the build directory
 	copy _redirect\index.html %BUILDDIR%\index.html
+	set EXITCODE=!ERRORLEVEL!
 	goto end
 )
 
@@ -37,7 +43,7 @@ if "%1" == "current-docs" (
 	if "%SPHINXBUILD%" == "" (
 		set SPHINXBUILD=sphinx-build
 	)
-	where %SPHINXBUILD% >NUL 2>NUL
+	where.exe !SPHINXBUILD! >NUL 2>NUL
 	if errorlevel 1 (
 		echo.
 		echo.The 'sphinx-build' command was not found. Make sure you have Sphinx
@@ -47,10 +53,12 @@ if "%1" == "current-docs" (
 		echo.
 		echo.If you don't have Sphinx installed, grab it from
 		echo.http://sphinx-doc.org/
-		exit /b 1
+		set EXITCODE=1
+		goto end
 	)
 	if exist "%BUILDDIR%\current" rmdir /s /q "%BUILDDIR%\current"
-	%SPHINXBUILD% -W "%SOURCEDIR%" "%BUILDDIR%\current" %SPHINXOPTS%
+	!SPHINXBUILD! -W "%SOURCEDIR%" "%BUILDDIR%\current" %SPHINXOPTS%
+	set EXITCODE=!ERRORLEVEL!
 	goto end
 )
 
@@ -60,6 +68,8 @@ echo.Usage:
 echo.  make.bat multi-docs    - To build the multi-version documentation.
 echo.  make.bat current-docs  - To build the current documentation.
 echo.
+set EXITCODE=1
 
 :end
 popd
+ENDLOCAL & exit /b %EXITCODE%

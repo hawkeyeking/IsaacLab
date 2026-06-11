@@ -32,7 +32,7 @@ cd docs
 pip install -r requirements.txt
 
 :: 2. Build the current documentation
-make current-docs
+make.bat current-docs
 
 :: 3. Open the current docs
 start _build\current\index.html
@@ -67,7 +67,7 @@ cd docs
 pip install -r requirements.txt
 
 :: 2. Build the multi-version documentation
-make multi-docs
+make.bat multi-docs
 
 :: 3. Open the multi-version docs
 start _build\index.html
